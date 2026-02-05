@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion salaire - Aide ménagère</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f7f9fc; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card { background: #fff; border-radius: 12px; padding: 1.2rem; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+        label { display: block; margin-top: 0.8rem; font-weight: 600; }
+        input { width: 100%; padding: 0.5rem; margin-top: 0.25rem; border: 1px solid #d5dce5; border-radius: 8px; }
+        button { margin-top: 1rem; background: #0055a6; color: white; border: none; padding: 0.7rem 1rem; border-radius: 8px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #e5eaf0; padding: 0.45rem; text-align: left; }
+        .errors { color: #b30000; margin-top: 0.7rem; }
+    </style>
+</head>
+<body>
+<h1>Salaire aide ménagère (Suisse)</h1>
+<p>Saisissez les jours de travail, visualisez la fiche de paie mensuelle et le certificat annuel.</p>
+
+<div class="container">
+    <section class="card">
+        <h2>Ajouter un jour travaillé</h2>
+        <form method="post" action="/workdays" th:object="${workDayInput}">
+            <label>Date</label>
+            <input type="date" th:field="*{date}">
+
+            <label>Heures travaillées</label>
+            <input type="number" step="0.25" th:field="*{hoursWorked}">
+
+            <label>Indemnité transport (CHF)</label>
+            <input type="number" step="0.05" th:field="*{transportAllowance}">
+
+            <label>Mois (1-12)</label>
+            <input type="number" min="1" max="12" th:field="*{month}">
+
+            <label>Année</label>
+            <input type="number" th:field="*{year}">
+
+            <button type="submit">Ajouter le jour</button>
+
+            <div class="errors" th:if="${#fields.hasErrors('*')}">
+                <div th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Fiche de paie mensuelle</h2>
+        <p th:text="'Période: ' + ${monthlyPayroll.month()} + '/' + ${monthlyPayroll.year()}"></p>
+        <table>
+            <tr><th>Salaire horaire</th><td th:text="${monthlyPayroll.hourlyRate()} + ' CHF'"></td></tr>
+            <tr><th>Salaire brut</th><td th:text="${monthlyPayroll.grossSalary()} + ' CHF'"></td></tr>
+            <tr><th>Indemnité vacances (8.33%)</th><td th:text="${monthlyPayroll.vacationCompensation()} + ' CHF'"></td></tr>
+            <tr><th>Assurance accident employeur (1.2%)</th><td th:text="${monthlyPayroll.employerAccidentInsurance()} + ' CHF'"></td></tr>
+            <tr><th>Transport</th><td th:text="${monthlyPayroll.transportTotal()} + ' CHF'"></td></tr>
+            <tr><th><strong>Net à payer</strong></th><td th:text="${monthlyPayroll.netToPay()} + ' CHF'"></td></tr>
+        </table>
+
+        <h3>Jours enregistrés</h3>
+        <table>
+            <thead><tr><th>Date</th><th>Heures</th><th>Transport</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${monthlyPayroll.workDays()}">
+                <td th:text="${d.date()}"></td>
+                <td th:text="${d.hoursWorked()}"></td>
+                <td th:text="${d.transportAllowance()} + ' CHF'"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(monthlyPayroll.workDays())}">
+                <td colspan="3">Aucun jour saisi pour ce mois.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section class="card" style="margin-top: 1.5rem;">
+    <h2>Certificat de salaire annuel</h2>
+    <p th:text="'Année: ' + ${annualCertificate.year()}"></p>
+    <table>
+        <tr><th>Total brut</th><td th:text="${annualCertificate.totalGross()} + ' CHF'"></td></tr>
+        <tr><th>Total indemnités vacances</th><td th:text="${annualCertificate.totalVacationCompensation()} + ' CHF'"></td></tr>
+        <tr><th>Total assurance accident employeur</th><td th:text="${annualCertificate.totalEmployerAccidentInsurance()} + ' CHF'"></td></tr>
+        <tr><th>Total transport</th><td th:text="${annualCertificate.totalTransportAllowance()} + ' CHF'"></td></tr>
+        <tr><th><strong>Total net payé</strong></th><td th:text="${annualCertificate.totalNetPaid()} + ' CHF'"></td></tr>
+    </table>
+</section>
+
+</body>
+</html>
